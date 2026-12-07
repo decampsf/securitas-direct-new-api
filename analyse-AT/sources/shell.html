@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2ca003">
+<title>Analyse accident du travail</title>
+<style>
+:root{
+  --bg:#f5f8f3; --surface:#ffffff; --surface2:#eef5ea; --text:#1d2a1a; --muted:#5a6a55; --line:#d4e1cd;
+  --accent:#237a0b; --accent-2:#e5f2de; --accent-text:#ffffff; --warn:#9a4a00; --warn-bg:#fff1e6; --danger:#b71234; --ok:#237a0b;
+  --brand-green:#2ca003; --brand-orange:#e2571f; --brand-red:#b71234;
+  --c-I:#7b4bb8; --c-T:#1f6fb2; --c-Me:#0f7d6b; --c-Ma:#a35c00; --c-Mi:#6b7a1f; --c-O:#b2324d;
+  --l1:#1f7a3a; --l2:#1f6fb2; --l3:#6b4bb8; --l4:#a35c00; --l5:#6d6d6d;
+  --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121811; --surface:#1a2318; --surface2:#22301f; --text:#e8f0e4; --muted:#a2b29c;
+    --line:#34452f; --accent:#72cf44; --accent-2:#1f3418; --accent-text:#0c1a07; --warn:#ffb070; --warn-bg:#3a2412; --danger:#ff7a8f; --ok:#72cf44;
+    --brand-green:#72cf44; --brand-orange:#ff9a62; --brand-red:#ff7a8f;
+    --c-I:#b694e6; --c-T:#7db6ea; --c-Me:#5fd0bd; --c-Ma:#e8a65a; --c-Mi:#b8c76a; --c-O:#ef8aa0;
+    --l1:#6fd08c; --l2:#7db6ea; --l3:#b694e6; --l4:#e8a65a; --l5:#b0b0b0; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121811; --surface:#1a2318; --surface2:#22301f; --text:#e8f0e4; --muted:#a2b29c;
+    --line:#34452f; --accent:#72cf44; --accent-2:#1f3418; --accent-text:#0c1a07; --warn:#ffb070; --warn-bg:#3a2412; --danger:#ff7a8f; --ok:#72cf44;
+    --brand-green:#72cf44; --brand-orange:#ff9a62; --brand-red:#ff7a8f;
+  --c-I:#b694e6; --c-T:#7db6ea; --c-Me:#5fd0bd; --c-Ma:#e8a65a; --c-Mi:#b8c76a; --c-O:#ef8aa0;
+  --l1:#6fd08c; --l2:#7db6ea; --l3:#b694e6; --l4:#e8a65a; --l5:#b0b0b0; --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body.noscroll{overflow:hidden}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);color:var(--text);display:flex;align-items:center;gap:12px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:4px solid var(--brand-green);box-shadow:0 2px 0 var(--brand-orange)}
+.top .brand{height:40px;width:auto;display:block;background:#fff;border-radius:6px;padding:2px}
+.top .title{font-weight:700;color:var(--brand-red);letter-spacing:.01em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{background:var(--accent);color:var(--accent-text);border:1px solid var(--accent);border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer;opacity:.95}
+#saveState{font-size:13px;opacity:.85}
+#steps{position:sticky;top:calc(66px + env(safe-area-inset-top,0px));z-index:15;display:flex;gap:6px;overflow-x:auto;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+#steps:empty{display:none}
+#steps::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.pill .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface2);font-size:12px}
+.pill.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.pill.on .n{background:rgba(255,255,255,.25)}
+main{max-width:920px;margin:0 auto;padding-block:16px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:22px;margin:6px 0 14px}
+h2{font-size:18px;margin:26px 0 10px}
+.hero{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.hero p{color:var(--muted);margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 0;box-shadow:var(--shadow)}
+.cards{display:grid;gap:10px}
+.dos{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer}
+.dos .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
+.grow{flex:1}
+.grid2,.grid3{display:grid;gap:0 14px;grid-template-columns:1fr}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+.fld{display:block;margin:10px 0}
+.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.lbl .muted{font-weight:400}
+.hint{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+input[type=text],input[type=date],input[type=time],input:not([type]),textarea,select{width:100%;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+select{width:auto;padding:6px 8px;font-size:14px}
+textarea{resize:vertical;min-height:64px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:9px 14px;cursor:pointer;min-height:44px}
+.opt.on{background:var(--accent-2);border-color:var(--accent);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.row.small{margin:6px 0}
+.row.big .primary{font-size:17px;padding:14px 18px}
+button{font:inherit}
+.btn,.primary,.ghost{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-text)}
+.btn.on{background:var(--accent-2);border-color:var(--accent);font-weight:600}
+.ghost{background:transparent;border-color:transparent;color:var(--accent)}
+.ghost.danger{color:var(--danger)}
+.small{font-size:13px}
+.btn.small,.ghost.small{min-height:34px;padding:6px 10px;font-size:14px}
+button:disabled{opacity:.4;cursor:default}
+.linkbtn{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0 4px}
+.muted{color:var(--muted)}
+.tipbox{background:var(--accent-2);border-left:4px solid var(--accent);padding:10px 14px;border-radius:8px;margin:10px 0;font-size:15px}
+.coach{background:var(--warn-bg);color:var(--text);border-left:4px solid var(--warn);padding:8px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+.warn{color:var(--warn);display:block}
+.ok{color:var(--ok);font-weight:600}
+.help{margin-top:6px;font-size:14px}
+.help summary{cursor:pointer;color:var(--accent)}
+.help ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.chips.small .chip{font-size:13px;padding:5px 10px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;text-align:left}
+.chip.on{background:var(--accent-2);border-color:var(--accent);font-weight:600}
+.chip.sg{border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding:9px 12px;background:var(--surface)}
+.chip.sg:hover,.chip:hover{border-color:var(--accent)}
+.chip .why{margin-left:auto;font-size:12px;color:var(--muted)}
+.cat,.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:2px 7px;border-radius:6px;color:#fff;white-space:nowrap}
+.c-I{background:var(--c-I)}.c-T{background:var(--c-T)}.c-Me{background:var(--c-Me)}.c-Ma{background:var(--c-Ma)}.c-Mi{background:var(--c-Mi)}.c-O{background:var(--c-O)}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}.badge.l5{background:var(--l5)}
+:root[data-theme="dark"] .cat,:root[data-theme="dark"] .badge{color:#0b1d20}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cat,:root:not([data-theme="light"]) .badge{color:#0b1d20}}
+.badge.root{background:var(--ok)}
+.sugg{background:var(--surface2);border-radius:10px;padding:12px;margin-top:10px}
+.card.sugg{border-style:dashed}
+.more summary{cursor:pointer;color:var(--accent);font-size:14px;margin:4px 0}
+.qs ul{margin:4px 0 0;padding-left:20px;font-size:14px;color:var(--muted)}
+.bhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.branch.isroot{border-color:var(--ok)}
+.whys{list-style:none;margin:8px 0 0;padding:0}
+.why{position:relative;padding:0 0 4px 18px;border-left:2px solid var(--line);margin-left:8px}
+.why:last-child{border-left-color:transparent}
+.why::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.why .q{font-size:14px;color:var(--muted);margin:0 0 4px}
+.why .num{font-weight:700;color:var(--accent);margin-right:4px}
+.photos{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:12px}
+.photo{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px}
+.photo img{width:100%;height:180px;object-fit:contain;background:#fff;border-radius:6px}
+.photo input{margin-top:6px}
+.sigbox{min-height:90px;border:1px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;background:#fff;color:#555}
+.sigbox img{max-width:100%;max-height:90px}
+.sigbox .muted{color:#666}
+@media(min-width:720px){.cards:has(.sigc){grid-template-columns:1fr 1fr}}
+.sigc{margin:0}
+ul.check{margin:6px 0;padding-left:4px;list-style:none}
+ul.check li{margin:4px 0}
+#bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#bottom[hidden]{display:none}
+#bottom button{flex:0 1 200px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:#1b2629;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px);font-size:15px}
+#toast.show{opacity:1;transform:translateX(-50%)}
+/* Pavé de signature */
+#pad{position:fixed;inset:0;z-index:50;background:#10181a;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+#pad[hidden]{display:none}
+.padbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#fff;padding:4px 2px 10px}
+.padbar #padTitle{font-weight:600;flex:1;min-width:160px}
+.padbar button{background:#ffffff1a;color:#fff;border:1px solid #ffffff55;border-radius:10px;padding:8px 12px;min-height:42px;cursor:pointer}
+.padbar #padOk{background:#2fb36b;border-color:#2fb36b;font-weight:700}
+#padColors{display:flex;gap:6px}
+#padColors[hidden]{display:none}
+#padColors button{width:38px;padding:0}
+#padColors button.on{outline:3px solid #fff}
+.padwrap{flex:1;position:relative;background:#fff;border-radius:12px;overflow:hidden;min-height:200px}
+#pad:not(.sketch) .padwrap::after{content:"";position:absolute;left:8%;right:8%;bottom:28%;border-bottom:2px solid #c9d3d6;pointer-events:none}
+#padCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#padHint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#8a979b;font-size:14px;pointer-events:none}
+#modal{position:fixed;inset:0;z-index:70;background:rgba(10,20,22,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#modal[hidden]{display:none}
+.mbox{background:var(--surface);color:var(--text);border-radius:14px;padding:18px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.mmsg{margin:0 0 10px;font-size:16px}
+.mbtns{justify-content:flex-end;margin-bottom:0}
+.qr{background:#fff;padding:10px;border-radius:10px;max-width:260px;margin:8px auto}
+.qr svg{display:block;width:100%;height:auto}
+.waitbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-2);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 0.9s linear infinite}
+.spin.big{width:44px;height:44px;border-width:5px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:3s}}
+.phonecard{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--accent-2);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.phonecard div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}
+.phone{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px;text-align:center;padding-top:10px}
+.phone .fld{text-align:left}
+.phone .eyebrow{text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:var(--muted);margin:0}
+.phone h1{margin:0}
+.bigicon{display:flex;justify-content:center;font-size:56px;line-height:1;margin-top:20px}
+.bigicon.ok{color:var(--ok)}
+.bigbtn{justify-content:center;font-size:20px;padding:16px;min-height:60px}
+#pdfReview{position:fixed;inset:0;z-index:45;background:rgba(9,24,27,.72);padding:16px;display:grid;place-items:center}
+#pdfReview[hidden]{display:none}
+.pdf-panel{width:min(820px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);color:var(--text);border-radius:var(--radius);padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.24)}
+.pdf-panel h2{margin:0 0 8px}
+.pdf-proposal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;border-top:1px solid var(--line);padding:12px 0}
+.pdf-proposal input[type=checkbox]{width:20px;height:20px;margin-top:3px;accent-color:var(--accent)}
+.pdf-proposal .fld{margin:0}
+.pdf-proposal .hint{overflow-wrap:anywhere}
+.pdf-actions{position:sticky;bottom:-18px;background:var(--surface);border-top:1px solid var(--line);padding:12px 0 0}
+@media print{.top,#steps,#bottom{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="homeBtn" title="Liste des dossiers">☰ Dossiers</button>
+  <img id="brandLogo" class="brand" alt="Adapei-Aria" hidden>
+  <div class="title">Analyse d’un accident du travail</div>
+  <span id="saveState"></span>
+</header>
+<nav id="steps"></nav>
+<main id="app"></main>
+<div id="bottom" hidden><button class="btn" id="prevBtn">← Précédent</button><button class="primary" id="nextBtn">Suivant →</button></div>
+<datalist id="delais"><option value="Immédiat"><option value="1 mois"><option value="3 mois"><option value="6 mois"><option value="1 an"></datalist>
+<div id="pad" hidden>
+  <div class="padbar">
+    <span id="padTitle"></span>
+    <span id="padColors" hidden><button data-c="#111" style="background:#111" class="on" aria-label="Noir"></button><button data-c="#c62828" style="background:#c62828" aria-label="Rouge"></button><button data-c="#1565c0" style="background:#1565c0" aria-label="Bleu"></button><button data-c="#2e7d32" style="background:#2e7d32" aria-label="Vert"></button></span>
+    <button id="padUndo">↶ Annuler trait</button><button id="padClear">Effacer</button><button id="padCancel">Fermer</button><button id="padOk">✓ Valider</button>
+  </div>
+  <div class="padwrap"><canvas id="padCanvas"></canvas><div id="padHint"></div></div>
+</div>
+<div id="pdfReview" role="dialog" aria-modal="true" aria-labelledby="pdfReviewTitle" hidden>
+  <div class="pdf-panel">
+    <h2 id="pdfReviewTitle">Importer une fiche ou déclaration PDF</h2>
+    <p id="pdfReviewStatus" class="muted"></p>
+    <div id="pdfReviewFields"></div>
+    <div class="row pdf-actions"><button class="primary" id="pdfApply" hidden>Créer la fiche préremplie</button><button class="btn" id="pdfCancel">Annuler</button></div>
+  </div>
+</div>
+<div id="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><p class="mmsg"></p><div class="mextra"></div><div class="row mbtns"><button class="btn" id="modalCancel">Annuler</button><button class="primary" id="modalOk">Confirmer</button></div></div></div>
+<div id="toast" role="status"></div>
+<script>/*JSZIP*/</script>
+<script>const TEMPLATE_B64 = "/*TEMPLATE*/";</script>
+<script>/*KB*/</script>
+<script>/*KBLOCAL*/</script>
+<script>/*PDFMAKE*/</script>
+<script>/*VFS*/</script>
+<script>/*FOLDER*/</script>
+<script>/*PDF*/</script>
+<script>/*OFFLINE*/</script>
+<script>/*APP*/</script>
+<script>/*S04*/</script>
+<script>/*S05*/</script>
+<script>/*S06*/</script>
+<script>/*S07*/</script>
+<script>/*S08*/</script>
+<script>/*S09*/</script>
+<template id="thirdPartyLicenses"><pre>Third-party components bundled in this application
+PDF.js 5.6.205 — Mozilla — Apache License 2.0 — https://github.com/mozilla/pdf.js
+Tesseract.js 7.0.0 — naptha — Apache License 2.0 — https://github.com/naptha/tesseract.js
+Tesseract.js Core 7.0.0 — naptha — Apache License 2.0 — https://github.com/naptha/tesseract.js-core
+French OCR model — tessdata_fast — Apache License 2.0 — https://github.com/tesseract-ocr/tessdata_fast
+
+===== PDF.js LICENSE =====
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+
+===== Tesseract.js LICENSE =====
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets &quot;{}&quot;
+      replaced with your own identifying information. (Don&#x27;t include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same &quot;printed page&quot; as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright {yyyy} {name of copyright owner}
+
+   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+===== Tesseract.js Core LICENSE =====
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets &quot;{}&quot;
+      replaced with your own identifying information. (Don&#x27;t include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same &quot;printed page&quot; as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright {yyyy} {name of copyright owner}
+
+   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+
+===== Tesseract.js bundled browser notices =====
+/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */
+
+
+===== Tesseract.js bundled worker notices =====
+/*!
+ * The buffer module from node.js, for the browser.
+ *
+ * @author   Feross Aboukhadijeh &lt;https://feross.org&gt;
+ * @license  MIT
+ */
+
+/*! ieee754. BSD-3-Clause License. Feross Aboukhadijeh &lt;https://feross.org/opensource&gt; */
+
+/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */
+
+/** @license zlib.js 2012 - imaya [ https://github.com/imaya/zlib.js ] The MIT License */
+</pre></template>
+</body>
+</html>
