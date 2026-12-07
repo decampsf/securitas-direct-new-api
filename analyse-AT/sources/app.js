@@ -216,7 +216,14 @@ async function renderHome() {
   Folder.count = list.length;
   $("#app").innerHTML = `
   <section class="hero">
-    <h1>Analyse d’un accident du travail</h1>
+    <div class="hero-head">
+      <div>
+        <span class="eyebrow">Prévention · Santé et sécurité au travail</span>
+        <h1 class="hero-title">Analyse des accidents du travail</h1>
+        <span class="hero-sub">Comprendre les causes pour éviter qu’un accident se reproduise</span>
+      </div>
+      <img class="hero-logo" src="${document.getElementById("brandLogo").src}" alt="Adapei-Aria de Vendée – Agir ensemble face au handicap">
+    </div>
     <p>Recueil des faits, analyse des causes par la méthode des 5 Pourquoi avec suggestions, plan d’actions, signatures sur écran tactile et génération du formulaire HSE/FO/010 au format Word.</p>
     <div class="row"><button class="primary" id="newBtn">＋ Nouvelle analyse</button><label class="btn">Importer une fiche ou déclaration (.pdf)<input type="file" accept=".pdf,application/pdf" id="pdfHome" hidden></label><label class="btn">Importer un dossier (.json)<input type="file" accept=".json,application/json" id="importHome" hidden></label></div>
   </section>

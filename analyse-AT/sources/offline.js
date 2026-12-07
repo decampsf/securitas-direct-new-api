@@ -18,6 +18,3 @@ function openModal({ msg, ok = "Confirmer", cancel = "Annuler", html = "" }) {
 }
 function askConfirm(msg, ok) { return openModal({ msg, ok: ok || "Confirmer" }); }
 /* Logo Adapei-Aria repris du formulaire officiel */
-(async function brandLogo() {
-  try { const url = await pdfLogo(); const img = document.getElementById("brandLogo"); if (url && img) { img.src = url; img.hidden = false; } } catch (e) { }
-})();
